@@ -34,6 +34,11 @@ button{background:#183b69;color:#fff;border:0;padding:12px 22px;border-radius:24
 ol{padding-left:25px}
 li{margin-bottom:10px}
 .qmark{color:#a33;font-weight:bold;font-size:13px}
+
+/* Answer Space Styling */
+.answer-space{margin-top:6px;margin-bottom:12px;}
+.answer-lines{border-bottom:1px dotted #888;height:24px;width:100%;margin-bottom:6px;}
+
 .marks-formula-box{text-align:center;font-weight:bold;margin-top:16px;padding:9mm;border:2px dashed #183b69;background:#f4f8ff}
 .pdf-footer{text-align:center;border-top:1px solid #ccc;margin-top:28px;padding-top:6px;font-size:12px}
 #answerSection{display:none;page-break-before:always}
@@ -51,15 +56,15 @@ li{margin-bottom:10px}
 <body>
 <div class="container">
 <h1 class="no-print">Eighth Standard English Question Paper Generator</h1>
-<div class="subtitle no-print">English Second Language (Part 1) – 2026-27[cite: 20]</div>
-<div class="subtitle no-print" style="font-size:13px;color:#16865b">Based on Karnataka Textbook Society (KTBS) / NCERT 8th English Reader[cite: 20].</div>
+<div class="subtitle no-print">English Second Language (Part 1) – 2026-27</div>
+<div class="subtitle no-print" style="font-size:13px;color:#16865b">Based on Karnataka Textbook Society (KTBS) / NCERT 8th English Reader.</div>
 
 <div class="panel no-print">
   <h2>1. School and Test Details</h2>
   <div class="grid">
     <div><label>School Name</label><input id="schoolName" value="Government Higher Primary School"></div>
     <div><label>Subject</label><input value="English Second Language"></div>
-    <div><label>Class</label><input value="Eighth Standard"></div>
+    <div><label>Class</label><input value="8th Standard"></div>
     <div><label>Academic Year</label><input id="year" value="2026-27"></div>
     <div><label>Teacher Name</label><input id="teacher"></div>
     <div><label>Date</label><input id="date" type="date"></div>
@@ -67,10 +72,16 @@ li{margin-bottom:10px}
 </div>
 
 <div class="panel green no-print">
-  <h2>2. Select Unit / Chapter</h2>
+  <h2>2. Select Unit / Chapter & Answer Space</h2>
   <div class="grid">
     <div><label>Category</label><select id="section"></select></div>
     <div><label>Topic / Prose, Poetry & Supplementary</label><select id="chapter"></select></div>
+    <div style="grid-column:span 2">
+      <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-weight:normal; margin-top:5px;">
+        <input type="checkbox" id="includeAnswerSpace" checked style="width:18px; height:18px; accent-color:#183b69;">
+        <strong>Provide space/lines for students to write answers</strong>
+      </label>
+    </div>
   </div>
 </div>
 
@@ -287,7 +298,19 @@ function shuffle() {
 }
 
 function qhtml(a, m) {
-  return a.map(x => '<li class="paper-question" data-mark="' + m + '" contenteditable="true">' + x.q + ' <span class="qmark">[' + m + ' Mark' + (m > 1 ? 's' : '') + ']</span></li>').join('');
+  let includeSpace = document.getElementById('includeAnswerSpace').checked;
+  let linesCount = m === 1 ? 1 : m === 2 ? 3 : 5;
+  return a.map(x => {
+    let spaceHtml = '';
+    if (includeSpace) {
+      let lines = '';
+      for (let i = 0; i < linesCount; i++) {
+        lines += `<div class="answer-lines"></div>`;
+      }
+      spaceHtml = `<div class="answer-space">${lines}</div>`;
+    }
+    return '<li class="paper-question" data-mark="' + m + '" contenteditable="true">' + x.q + ' <span class="qmark">[' + m + ' Mark' + (m > 1 ? 's' : '') + ']</span></li>' + spaceHtml;
+  }).join('');
 }
 
 function ahtml(a) {
@@ -328,7 +351,22 @@ function addQuestion() {
   li.dataset.mark = m;
   li.contentEditable = 'true';
   li.innerHTML = q.trim() + ' <span class="qmark">[' + m + ' Mark' + (m > 1 ? 's' : '') + ']</span>';
-  target.appendChild(li);
+  
+  let includeSpace = document.getElementById('includeAnswerSpace').checked;
+  if(includeSpace){
+    let linesCount = m === 1 ? 1 : m === 2 ? 3 : 5;
+    let spaceDiv = document.createElement('div');
+    spaceDiv.className = 'answer-space';
+    for(let i=0; i<linesCount; i++){
+      let line = document.createElement('div');
+      line.className = 'answer-lines';
+      spaceDiv.appendChild(line);
+    }
+    target.appendChild(li);
+    target.appendChild(spaceDiv);
+  } else {
+    target.appendChild(li);
+  }
   updateTotal();
 }
 
